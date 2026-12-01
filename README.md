@@ -1,6 +1,6 @@
 # SendGo (Frontend)
 
-A React + Vite + TypeScript UI for the [SendGo API](../Backend) (WhatsApp via Whapi.Cloud).
+A React + Vite + TypeScript UI for the [SendGo API](../Backend) (WhatsApp).
 Navigation is a floating circular dock at the bottom of the screen.
 
 ## Sections

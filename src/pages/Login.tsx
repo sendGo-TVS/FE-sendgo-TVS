@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { api, ApiCallError } from '../api/client';
 import { useAuth, type Session } from '../auth';
 import { useToast } from '../components/Toast';
-import logo from '../assets/logo.jpeg';
+import logo from '../assets/tvs-sendgo-logo-duo.png';
 
 interface LoginResponse {
   token: string;
@@ -93,7 +93,7 @@ export default function Login() {
 
         {/* Right: brand panel */}
         <aside className="auth-brand">
-          <img className="auth-brand-logo" src={logo} alt="SendGo" />
+          <img className="auth-brand-logo" src={logo} alt="TVS SendGo" />
         </aside>
       </div>
     </div>

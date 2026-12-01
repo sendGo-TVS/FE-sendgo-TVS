@@ -9,7 +9,7 @@ const EMPTY = {
 };
 
 // Create or edit a WhatsApp connection (POST /v1/connections). A connection is
-// a Whapi.Cloud channel: the backend checks the token with Whapi and reads the
+// a channel: the backend checks the token and reads the
 // linked phone number, and re-saving the same channel updates it.
 // Connections are kept in a local list (the backend has no list-all endpoint).
 export default function Connections() {
@@ -68,7 +68,7 @@ export default function Connections() {
     <div className="page">
       <header className="page-head">
         <h1>Connections</h1>
-        <p className="muted">Connect a WhatsApp number through its Whapi.Cloud channel token.</p>
+        <p className="muted">Connect a WhatsApp number with its token.</p>
       </header>
 
       <div className="grid">
@@ -82,11 +82,11 @@ export default function Connections() {
             )}
           </div>
           <label>
-            Whapi channel token
-            <input value={form.access_token} onChange={set('access_token')} placeholder="From your channel in the Whapi dashboard" type="password" required />
+            Token
+            <input value={form.access_token} onChange={set('access_token')} placeholder="Paste your token" type="password" required />
           </label>
           <p className="muted small">
-            In the Whapi dashboard, scan the channel's QR code with WhatsApp (Linked devices) first. The phone number is detected automatically.
+            Scan the channel's QR code with WhatsApp (Linked devices) first. The phone number is detected automatically.
           </p>
           <label>
             Label <span className="muted">(optional)</span>
