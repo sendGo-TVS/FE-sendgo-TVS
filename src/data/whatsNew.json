@@ -1,0 +1,31 @@
+{
+  "version": "2026-10-06",
+  "title": "SendGo",
+  "notes": [
+    {
+      "emoji": "🔘",
+      "title": "Real buttons",
+      "text": "New template type: up to 3 Link, Call, Copy-code or Reply buttons, with an image or text header."
+    },
+    {
+      "emoji": "📊",
+      "title": "Polls",
+      "text": "New template type: a question with 2–12 options — send it to one number or a whole campaign."
+    },
+    {
+      "emoji": "⭕",
+      "title": "Status",
+      "text": "Post a text or image WhatsApp Status from the new Status tab. Test it on your own number first."
+    },
+    {
+      "emoji": "💬",
+      "title": "Live inbox",
+      "text": "See your real WhatsApp chats and reply any time — no 24-hour window."
+    },
+    {
+      "emoji": "📊",
+      "title": "Dashboard",
+      "text": "Home shows stats, a daily chart, template usage and recent campaigns."
+    }
+  ]
+}

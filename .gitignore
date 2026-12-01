@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env
+*.tsbuildinfo
+
+# Screenshots dropped in the project root (app images live in src/assets/)
+/Screenshot*.png
