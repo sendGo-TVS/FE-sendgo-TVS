@@ -42,6 +42,11 @@ const items: Item[] = [
     icon: icon(<><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1 0-2.83L12 2H2v10l8.59 8.59a2 2 0 0 0 2.83 0l7.17-7.18z" /><circle cx="7" cy="7" r="1.5" /></>),
   },
   {
+    to: '/blocklist',
+    label: 'Block List',
+    icon: icon(<><circle cx="12" cy="12" r="9" /><line x1="5.6" y1="5.6" x2="18.4" y2="18.4" /></>),
+  },
+  {
     to: '/templates',
     label: 'Templates',
     icon: icon(<><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></>),

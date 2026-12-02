@@ -49,7 +49,7 @@ throughout this project.
 
 ## Routes
 `/` Home · `/connections` · `/campaigns` (+ `/campaigns/add`) ·
-`/templates` (+ `/templates/add`) · `/inbox` · `/status` · `/users`. `/send` redirects to `/campaigns`.
+`/templates` (+ `/templates/add`) · `/tags` · `/blocklist` · `/inbox` · `/status` · `/users`. `/send` redirects to `/campaigns`.
 The app is gated by login (`App.tsx` renders `<Login>` until there's a session).
 
 ## Conventions & gotchas
@@ -79,6 +79,9 @@ The app is gated by login (`App.tsx` renders `<Login>` until there's a session).
 - `POST /v1/campaigns` (single/bulk via `to`), `GET /v1/campaigns`,
   `GET /v1/campaigns/:id`, `DELETE /v1/campaigns/:id`, `DELETE /v1/campaigns` (`{ ids }`)
 - `POST /v1/users`, `GET /v1/users`, `GET/POST /v1/users/:id/connections`
+- `GET/POST /v1/blocklist` (`?account_id=` / `{ account_id, phone_numbers, reason? }`),
+  `POST /v1/blocklist/check`, `DELETE /v1/blocklist/:phone?account_id=` — per-connection;
+  campaigns record blocked numbers as recipient status `blocked` and never send to them
 - `GET/POST /v1/status` (WhatsApp Status posts; `contacts` limits the audience)
 - `GET /v1/conversations?connection_id=`, `GET /v1/conversations/:number`,
   `POST /v1/conversations/:number/reply`, `GET /v1/media/:id`

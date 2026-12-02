@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiCallError } from '../api/client';
 import type { Campaign, CampaignDetail } from '../api/types';
+import { recipientBadge } from '../lib/status';
 
 // Campaigns page: a list of campaigns with a "+" (top-right) that opens the
 // New Campaign page. Supports single + bulk delete and per-recipient detail.
@@ -120,7 +121,7 @@ export default function SendMessage() {
                   <div className="row-main clickable" onClick={() => openDetail(c.id)} title="View delivery status">
                     <strong>{c.name}</strong> <span className="tag">{c.template}</span>
                     <div className="muted small">
-                      #{c.id} · {c.sent}/{c.total} sent{c.failed ? ` · ${c.failed} failed` : ''}
+                      #{c.id} · {c.sent}/{c.total} sent{c.failed ? ` · ${c.failed} failed` : ''}{c.blocked ? ` · ${c.blocked} blocked` : ''}
                     </div>
                   </div>
                   <span className={`badge badge-${c.status === 'completed' ? 'approved' : c.status === 'failed' ? 'rejected' : 'pending'}`}>
@@ -147,7 +148,7 @@ function CampaignDetailModal({ detail, onClose }: { detail: CampaignDetail; onCl
         <h2>{detail.name}</h2>
         <div className="detail-row"><span className="detail-key">Template</span><span>{detail.template} ({detail.language})</span></div>
         <div className="detail-row"><span className="detail-key">Status</span><span>{detail.status}</span></div>
-        <div className="detail-row"><span className="detail-key">Totals</span><span>{detail.sent} sent · {detail.failed} failed · {detail.total} total</span></div>
+        <div className="detail-row"><span className="detail-key">Totals</span><span>{detail.sent} sent · {detail.failed} failed{detail.blocked ? ` · ${detail.blocked} blocked` : ''} · {detail.total} total</span></div>
 
         <h3>Recipients</h3>
         <ul className="list">
@@ -158,7 +159,7 @@ function CampaignDetailModal({ detail, onClose }: { detail: CampaignDetail; onCl
                 {r.wa_message_id && <div className="muted small">{r.wa_message_id}</div>}
                 {r.error && <div className="note-bad small">{r.error}</div>}
               </div>
-              <span className={`badge badge-${r.status === 'sent' ? 'approved' : r.status === 'failed' ? 'rejected' : 'pending'}`}>
+              <span className={recipientBadge(r.status)}>
                 {r.status}
               </span>
             </li>
