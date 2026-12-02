@@ -550,6 +550,7 @@ body {
 .badge-approved { color: var(--wa-green-dark); background: rgba(37, 211, 102, 0.1); border-color: rgba(37, 211, 102, 0.4); }
 .badge-pending { color: #b7791f; background: rgba(214, 158, 46, 0.12); border-color: rgba(214, 158, 46, 0.4); }
 .badge-rejected { color: var(--bad); background: rgba(217, 56, 71, 0.08); border-color: rgba(217, 56, 71, 0.4); }
+.badge-blocked { color: #4a5568; background: rgba(74, 85, 104, 0.1); border-color: rgba(74, 85, 104, 0.4); }
 
 /* ---------- Modal + template preview ---------- */
 .modal-overlay {

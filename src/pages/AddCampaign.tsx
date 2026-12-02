@@ -10,6 +10,7 @@ import { useToast } from '../components/Toast';
 import { isLkNumber, normalizeLk } from '../lib/phone';
 import { getMaxCampaignRecipients, parseManualRecipients, parseRecipientCsv } from '../lib/recipients';
 import TagPicker from '../components/tags/TagPicker';
+import { recipientBadge } from '../lib/status';
 
 // Recipient limit from env
 const MAX_RECIPIENTS = getMaxCampaignRecipients();
@@ -196,13 +197,6 @@ export default function AddCampaign() {
     if (!connectionId) return setError('Pick a connection.');
     if (!language.trim()) return setError('Language is required.');
 
-    const activeList =
-      recipientTab === 'manual'
-        ? dedupedManual
-        : recipientTab === 'csv'
-          ? csvRecipients
-          : tagRecipients;
-
     if (activeList.length === 0) {
       return setError(
         recipientTab === 'manual'
@@ -282,12 +276,35 @@ export default function AddCampaign() {
   const dedupedManual = [...new Set(parsedManual.map(normalizeLk))];
   const invalidManual = parsedManual.filter((n) => !isLkNumber(n));
 
-  const recipientCount =
+  const activeList =
     recipientTab === 'manual'
-      ? dedupedManual.length
+      ? dedupedManual
       : recipientTab === 'csv'
-        ? csvRecipients.length
-        : tagRecipients.length;
+        ? csvRecipients
+        : tagRecipients;
+  const recipientCount = activeList.length;
+
+  // Warn before sending which recipients are in this connection's block list.
+  const activeKey = activeList.map(normalizeLk).join(',');
+  const [blockedPreview, setBlockedPreview] = useState<string[]>([]);
+  useEffect(() => {
+    const phones = activeKey ? activeKey.split(',').filter(isLkNumber) : [];
+    if (!connectionId || phones.length === 0) {
+      setBlockedPreview([]);
+      return;
+    }
+    let cancelled = false;
+    const t = window.setTimeout(() => {
+      api
+        .post<{ blocked: string[] }>('/v1/blocklist/check', { account_id: Number(connectionId), phone_numbers: phones })
+        .then((r) => !cancelled && setBlockedPreview(r.blocked))
+        .catch(() => !cancelled && setBlockedPreview([]));
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, [connectionId, activeKey]);
   const overLimit = recipientCount > MAX_RECIPIENTS;
   const dropzoneClass = `csv-dropzone${isDragReject || csvUploadError ? ' reject' : isDragActive ? ' active' : ''}`;
 
@@ -513,6 +530,12 @@ export default function AddCampaign() {
         {recipientTab === 'manual' && invalidManual.length > 0 && (
           <p className="note note-bad small">{invalidManual.length} number{invalidManual.length === 1 ? '' : 's'} not a valid Sri Lankan number (+94… or 94…).</p>
         )}
+        {blockedPreview.length > 0 && (
+          <p className="note small">
+            {blockedPreview.length} number{blockedPreview.length === 1 ? ' is' : 's are'} in the block list and will not be sent:{' '}
+            {blockedPreview.slice(0, 5).join(', ')}{blockedPreview.length > 5 ? '…' : ''}
+          </p>
+        )}
         {overLimit && (
           <p className="note note-bad small">
             Too many recipients: {recipientCount} unique numbers (maximum is {MAX_RECIPIENTS}).
@@ -536,16 +559,14 @@ export default function AddCampaign() {
           <div className="send-results">
             <p className={results.campaign.status === 'completed' ? 'note note-ok' : 'note'}>
               Campaign #{results.campaign.id}: {results.campaign.sent} sent · {results.campaign.failed} failed
+              {results.campaign.blocked ? ` · ${results.campaign.blocked} blocked (not sent)` : ''}
               {pollingId !== null ? ' (dispatching in progress…)' : ''}
             </p>
             <ul className="list">
               {results.recipients.map((r) => (
                 <li key={r.id} className="list-row">
                   <span>{r.phone_number}</span>
-                  <span
-                    className={`badge badge-${r.status === 'sent' ? 'approved' : r.status === 'failed' ? 'rejected' : 'pending'}`}
-                    title={r.error ?? ''}
-                  >
+                  <span className={recipientBadge(r.status)} title={r.error ?? ''}>
                     {r.status}
                   </span>
                 </li>

@@ -59,6 +59,7 @@ export default function Home() {
             <Stat label="Recipients" value={data.summary.recipients_total} />
             <Stat label="Sent" value={data.summary.sent_total} tone="good" />
             <Stat label="Failed" value={data.summary.failed_total} tone="bad" />
+            {!!data.summary.blocked_total && <Stat label="Blocked" value={data.summary.blocked_total} />}
             <Stat label="Pending" value={data.summary.pending_total} tone="warn" />
           </div>
 

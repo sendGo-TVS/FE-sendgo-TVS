@@ -148,20 +148,21 @@ export interface Campaign {
   total: number;
   sent: number;
   failed: number;
+  blocked?: number; // recipients skipped because they are in the block list
   created_at?: string;
 }
 
 export interface CampaignRecipient {
   id: number | string;
   phone_number: string;
-  status: string; // pending | sent | failed
+  status: string; // pending | sent | failed | blocked
   wa_message_id?: string | null;
   error?: string | null;
   created_at?: string;
 }
 
 // POST /v1/campaigns replies 202 right away; sending continues in the
-// background, so every recipient starts as 'pending'.
+// background, so recipients start as 'pending' (or 'blocked', never sent).
 export interface CampaignCreateResponse {
   campaign: Campaign;
   recipients: CampaignRecipient[];
@@ -193,6 +194,7 @@ export interface DashboardSummary {
   sent_total: number;
   failed_total: number;
   pending_total: number;
+  blocked_total?: number;
 }
 
 export interface DailyMessage {
@@ -262,3 +264,27 @@ export interface AddNumbersResponse {
   already_existed_samples?: string[];
 }
 
+
+// ---- Block list (per connection) ----
+export interface BlockedNumber {
+  id: number;
+  phone_number: string;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface BlockedNumbersResponse {
+  account_id: number;
+  numbers: BlockedNumber[];
+  pagination: TagPagination;
+}
+
+export interface AddBlockedResponse {
+  account_id: number;
+  added: number;
+  total: number;
+  valid_count: number;
+  existing: number;
+  invalid: number;
+  invalid_samples: string[];
+}

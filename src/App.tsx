@@ -8,6 +8,7 @@ import AddCampaign from './pages/AddCampaign';
 import Templates from './pages/Templates';
 import AddTemplate from './pages/AddTemplate';
 import Tags from './pages/Tags';
+import Blocklist from './pages/Blocklist';
 import Users from './pages/Users';
 import AddUser from './pages/AddUser';
 import Inbox from './pages/Inbox';
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/campaigns/add" element={<AddCampaign />} />
           <Route path="/send" element={<Navigate to="/campaigns" replace />} />
           <Route path="/tags" element={<Tags />} />
+          <Route path="/blocklist" element={<Blocklist />} />
           <Route path="/templates" element={<Templates />} />
           <Route path="/templates/add" element={<AddTemplate />} />
           {/* Admin-only; others fall through to the "*" redirect. */}
