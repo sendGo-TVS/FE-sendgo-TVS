@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, ApiCallError } from '../api/client';
 import { useAuth } from '../auth';
 import type { Connection, User } from '../api/types';
+import { connectionLabel, fetchAllConnections } from '../api/allConnections';
 
 // Users tab: lists all app users (GET /v1/users), with a "+" to add one and
 // click-a-user to view their details + linked WhatsApp connections.
@@ -121,6 +122,7 @@ function UserSection({
 
 function UserDetailModal({ user, onClose }: { user: User; onClose: () => void }) {
   const [connections, setConnections] = useState<Connection[] | null>(null);
+  const [allConnections, setAllConnections] = useState<Connection[]>([]);
   const [linkId, setLinkId] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -137,6 +139,7 @@ function UserDetailModal({ user, onClose }: { user: User; onClose: () => void })
 
   useEffect(() => {
     loadConnections();
+    fetchAllConnections().then(setAllConnections).catch(() => setAllConnections([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -155,6 +158,9 @@ function UserDetailModal({ user, onClose }: { user: User; onClose: () => void })
       setMsg({ ok: false, text: err instanceof ApiCallError ? err.message : String(err) });
     }
   }
+
+  const linkedIds = new Set((connections ?? []).map((c) => String(c.id)));
+  const unlinked = allConnections.filter((c) => !linkedIds.has(String(c.id)));
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -200,13 +206,16 @@ function UserDetailModal({ user, onClose }: { user: User; onClose: () => void })
         )}
 
         <form className="inline-form" onSubmit={linkConnection}>
-          <input
-            placeholder="Connection ID to link"
-            value={linkId}
-            onChange={(e) => setLinkId(e.target.value)}
-            inputMode="numeric"
-            required
-          />
+          <select className="select" value={linkId} onChange={(e) => setLinkId(e.target.value)} required>
+            <option value="">
+              {unlinked.length ? 'Select a connection to link…' : 'All connections are already linked'}
+            </option>
+            {unlinked.map((c) => (
+              <option key={c.id} value={String(c.id)}>
+                {connectionLabel(c)} (#{c.id})
+              </option>
+            ))}
+          </select>
           <button className="btn" type="submit" disabled={!linkId}>Link</button>
         </form>
         {msg && <p className={msg.ok ? 'note note-ok' : 'note note-bad'}>{msg.text}</p>}
