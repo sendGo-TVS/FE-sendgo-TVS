@@ -74,7 +74,8 @@ The app is gated by login (`App.tsx` renders `<Login>` until there's a session).
 
 ## Reference (key backend endpoints)
 - `POST /v1/auth/login`, `GET /v1/auth/me`, `GET /v1/dashboard?days=`
-- `POST /v1/connections` (`{ access_token, label }`), `GET /v1/connections/:id/status`
+- `POST /v1/connections` (`{ access_token, label }`), `GET /v1/connections` (admin: all, no tokens),
+  `GET /v1/connections/:id/status`
 - `GET/POST /v1/whatsapp/:connectionId/templates`, `POST .../send-template`
 - `POST /v1/campaigns` (single/bulk via `to`), `GET /v1/campaigns`,
   `GET /v1/campaigns/:id`, `DELETE /v1/campaigns/:id`, `DELETE /v1/campaigns` (`{ ids }`)

@@ -1,8 +1,9 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api, ApiCallError } from '../api/client';
 import { useAuth } from '../auth';
-import type { User, UserRole } from '../api/types';
+import type { Connection, User, UserRole } from '../api/types';
+import { connectionLabel, fetchAllConnections } from '../api/allConnections';
 
 // Dedicated page for creating an app user.
 export default function AddUser() {
@@ -12,6 +13,21 @@ export default function AddUser() {
   const [role, setRole] = useState<UserRole>('user');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [allConnections, setAllConnections] = useState<Connection[]>([]);
+  const [linkIds, setLinkIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (session?.role !== 'admin') return;
+    fetchAllConnections().then(setAllConnections).catch(() => setAllConnections([]));
+  }, [session?.role]);
+
+  function toggleLink(id: string) {
+    setLinkIds((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
 
   // Fail closed: only authenticated administrators may access this page
   if (session?.role !== 'admin') {
@@ -22,11 +38,22 @@ export default function AddUser() {
     e.preventDefault();
     setError(null);
     setBusy(true);
+    let created: User;
     try {
-      await api.post<User>('/v1/users', { ...creds, role });
-      navigate('/users');
+      created = await api.post<User>('/v1/users', { ...creds, role });
     } catch (err) {
       setError(err instanceof ApiCallError ? err.message : String(err));
+      setBusy(false);
+      return;
+    }
+    try {
+      for (const id of linkIds) {
+        await api.post(`/v1/users/${created.id}/connections`, { connection_id: Number(id) });
+      }
+      navigate('/users');
+    } catch (err) {
+      const why = err instanceof ApiCallError ? err.message : String(err);
+      setError(`User created, but linking a connection failed: ${why}. Link it from the Users page.`);
     } finally {
       setBusy(false);
     }
@@ -71,6 +98,23 @@ export default function AddUser() {
             <option value="admin">Admin</option>
           </select>
         </label>
+        <div>
+          <span className="field-label">Connections <span className="muted">(optional)</span></span>
+          {allConnections.length === 0 ? (
+            <p className="muted small">No connections available.</p>
+          ) : (
+            allConnections.map((c) => (
+              <label key={c.id} className="check-row">
+                <input
+                  type="checkbox"
+                  checked={linkIds.has(String(c.id))}
+                  onChange={() => toggleLink(String(c.id))}
+                />
+                {connectionLabel(c)} <span className="muted small">#{c.id}</span>
+              </label>
+            ))
+          )}
+        </div>
         <div className="form-actions">
           <button type="button" className="btn-secondary" onClick={() => navigate('/users')}>Cancel</button>
           <button className="btn" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create user'}</button>
