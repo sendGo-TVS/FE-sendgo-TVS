@@ -1,0 +1,19 @@
+# Render Blueprint for the frontend (static site).
+# The rewrite sends every path to index.html, so refreshing a page such as
+# /campaigns loads the app instead of returning 404 (React Router handles the path).
+services:
+  - type: web
+    runtime: static
+    name: sendgo-tvs-frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Values are set in the Render dashboard (not stored in the repo).
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_MAX_CAMPAIGN_RECIPIENTS
+        sync: false
