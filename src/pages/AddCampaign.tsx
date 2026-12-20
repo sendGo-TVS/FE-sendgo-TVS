@@ -23,6 +23,9 @@ const STALL_MS = 60_000;
 
 const DRAG_REJECT_TEXT = 'Only a single .csv file is supported';
 
+// Opt-out line added under each message; {link} becomes the recipient's own link.
+const DEFAULT_OPTOUT_TEXT = "Don't want these messages? Tap here to stop: {link}";
+
 // 'interrupted' = the backend stopped mid-send (server restart or DB error).
 const isFinished = (status: string) => ['completed', 'failed', 'interrupted'].includes(status);
 
@@ -85,6 +88,8 @@ export default function AddCampaign() {
     setSelectedTag(null);
     setTagRecipients([]);
   }, [connectionId]);
+  const [optoutOn, setOptoutOn] = useState(true);
+  const [optoutText, setOptoutText] = useState(DEFAULT_OPTOUT_TEXT);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<{ campaign: Campaign; recipients: CampaignRecipient[] } | null>(null);
@@ -207,6 +212,10 @@ export default function AddCampaign() {
       );
     }
 
+    if (optoutOn && !optoutText.includes('{link}')) {
+      return setError('The opt-out text must contain {link} where the link goes.');
+    }
+
     if (recipientTab === 'manual' && invalidManual.length > 0) {
       return setError(`Only Sri Lankan numbers (+94… or 94…) are allowed. Invalid: ${invalidManual.slice(0, 5).join(', ')}${invalidManual.length > 5 ? '…' : ''}`);
     }
@@ -220,6 +229,7 @@ export default function AddCampaign() {
         language,
         image: needsImage && image.trim() ? image.trim() : undefined,
         created_by: session?.id ? Number(session.id) : undefined,
+        optout_text: optoutOn ? optoutText.trim() : undefined,
         to: activeList.map(normalizeLk),
       });
       // Sending continues in the background: show the pending recipients and
@@ -524,6 +534,29 @@ export default function AddCampaign() {
               }}
               disabled={busy}
             />
+          )}
+        </div>
+
+        <div>
+          <label className="check-row">
+            <input type="checkbox" checked={optoutOn} onChange={(e) => setOptoutOn(e.target.checked)} />
+            Add an opt-out link to the message
+          </label>
+          {optoutOn && (
+            <>
+              <textarea
+                className="add-field"
+                rows={2}
+                maxLength={300}
+                value={optoutText}
+                onChange={(e) => setOptoutText(e.target.value)}
+                aria-label="Opt-out text"
+              />
+              <p className={optoutText.includes('{link}') ? 'muted small' : 'note note-bad small'}>
+                Added under the message. Keep <code>{'{link}'}</code>: each recipient gets their own link, and tapping
+                “Yes, stop” adds their number to this connection's block list. For polls it's sent as a separate message.
+              </p>
+            </>
           )}
         </div>
 

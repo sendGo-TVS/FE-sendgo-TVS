@@ -51,6 +51,7 @@ throughout this project.
 `/` Home · `/connections` · `/campaigns` (+ `/campaigns/add`) ·
 `/templates` (+ `/templates/add`) · `/tags` · `/blocklist` · `/inbox` · `/status` · `/users`. `/send` redirects to `/campaigns`.
 The app is gated by login (`App.tsx` renders `<Login>` until there's a session).
+Exception: `/u/:token` (`OptOut` page) is public — the opt-out link recipients get in campaign messages.
 
 ## Conventions & gotchas
 - **Postgres ids come back as strings** (BIGSERIAL). Coerce with `Number()` before
@@ -83,6 +84,8 @@ The app is gated by login (`App.tsx` renders `<Login>` until there's a session).
 - `GET/POST /v1/blocklist` (`?account_id=` / `{ account_id, phone_numbers, reason? }`),
   `POST /v1/blocklist/check`, `DELETE /v1/blocklist/:phone?account_id=` — per-connection;
   campaigns record blocked numbers as recipient status `blocked` and never send to them
+- `GET/POST /v1/optout/:token` — public, no login; POST adds the recipient to the block list.
+  `POST /v1/campaigns` takes optional `optout_text` (must contain `{link}`)
 - `GET/POST /v1/status` (WhatsApp Status posts; `contacts` limits the audience)
 - `GET /v1/conversations?connection_id=`, `GET /v1/conversations/:number`,
   `POST /v1/conversations/:number/reply`, `GET /v1/media/:id`
