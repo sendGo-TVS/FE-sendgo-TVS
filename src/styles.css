@@ -1446,3 +1446,9 @@ input:focus { border-color: var(--wa-green); box-shadow: 0 0 0 3px rgba(37, 211,
   font-weight: 700;
 }
 
+
+/* Public opt-out page (/u/:token) */
+.optout-card { max-width: 420px; width: 100%; text-align: center; }
+.optout-card h1 { font-size: 22px; margin: 8px 0; }
+.optout-logo { height: 48px; margin: 0 auto 8px; display: block; }
+.optout-actions { justify-content: center; }

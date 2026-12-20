@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import TopNav from './components/TopNav';
 import Login from './pages/Login';
 import Home from './pages/Home';
@@ -13,6 +13,7 @@ import Users from './pages/Users';
 import AddUser from './pages/AddUser';
 import Inbox from './pages/Inbox';
 import Status from './pages/Status';
+import OptOut from './pages/OptOut';
 import WhatsNew from './components/WhatsNew';
 import { useAuth } from './auth';
 import { useConnections } from './storage';
@@ -23,6 +24,7 @@ import { useEffect } from 'react';
 export default function App() {
   const { session, loading } = useAuth();
   const { mergeById } = useConnections();
+  const { pathname } = useLocation();
 
   // On login, pull the user's connections from the backend into the shared
   // store so they appear in the Connections tab and the dropdowns.
@@ -33,6 +35,15 @@ export default function App() {
       .then((r) => mergeById(r.connections))
       .catch(() => {});
   }, [session?.id, mergeById]);
+
+  // Opt-out links from campaign messages are public: no login, no app chrome.
+  if (pathname.startsWith('/u/')) {
+    return (
+      <Routes>
+        <Route path="/u/:token" element={<OptOut />} />
+      </Routes>
+    );
+  }
 
   // While restoring the session from a stored token, avoid flashing the login.
   if (loading) return <div className="auth-screen" />;
