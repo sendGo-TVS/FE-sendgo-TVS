@@ -2,6 +2,9 @@ import { FormEvent, useState } from 'react';
 import { api, ApiCallError } from '../api/client';
 import type { Connection } from '../api/types';
 import { useConnections } from '../storage';
+import { useAuth } from '../auth';
+import ConfirmDialog from '../components/ConfirmDialog';
+import { clearCachedTemplates } from '../api/templateCache';
 
 const EMPTY = {
   access_token: '',
@@ -11,13 +14,29 @@ const EMPTY = {
 // Create or edit a WhatsApp connection (POST /v1/connections). A connection is
 // a channel: the backend checks the token and reads the
 // linked phone number, and re-saving the same channel updates it.
-// Connections are kept in a local list (the backend has no list-all endpoint).
+// Admins can delete a connection for everyone, after confirming in a popup.
 export default function Connections() {
   const { items, add, remove } = useConnections();
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [deleting, setDeleting] = useState<Connection | null>(null);
+  const { session } = useAuth();
+  const isAdmin = session?.role === 'admin';
+
+  async function deleteConnection(c: Connection) {
+    try {
+      await api.del(`/v1/connections/${Number(c.id)}`);
+    } catch (err) {
+      // Already gone on the server: still drop it from this list.
+      if (!(err instanceof ApiCallError && err.status === 404)) throw err;
+    }
+    if (editingId === c.id) cancelEdit();
+    remove((x) => String(x.id) === String(c.id));
+    clearCachedTemplates(Number(c.id));
+    setMsg({ ok: true, text: `Connection ${c.label || c.phone_number} deleted.` });
+  }
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -118,23 +137,50 @@ export default function Connections() {
                       #{c.id} · {c.phone_number} · channel {c.phone_number_id}
                     </div>
                   </div>
-                  <button
-                    className="btn-ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (editingId === c.id) cancelEdit();
-                      remove((x) => x.id === c.id);
-                    }}
-                    title="Remove from this list"
-                  >
-                    ✕
-                  </button>
+                  {isAdmin && (
+                    <button
+                      className="btn-ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleting(c);
+                      }}
+                      title="Delete connection"
+                      aria-label={`Delete ${c.label || c.phone_number}`}
+                    >
+                      ✕
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </div>
       </div>
+
+      {deleting && (
+        <ConfirmDialog
+          tone="danger"
+          title="Delete this connection?"
+          confirmLabel="Delete connection"
+          requireText={deleting.phone_number}
+          message={
+            <>
+              <p>
+                <strong>{deleting.label || deleting.phone_number}</strong> ({deleting.phone_number}) will be deleted for
+                everyone. This also permanently deletes its:
+              </p>
+              <ul>
+                <li>templates and campaigns (with delivery history)</li>
+                <li>tags and their numbers, and the block list</li>
+                <li>links to users</li>
+              </ul>
+              <p className="muted small">This can't be undone. The WhatsApp number itself isn't affected.</p>
+            </>
+          }
+          onConfirm={() => deleteConnection(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </div>
   );
 }

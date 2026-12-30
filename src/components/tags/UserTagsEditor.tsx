@@ -46,6 +46,9 @@ export default function UserTagsEditor({ user, connections }: Props) {
 
   const fail = (err: unknown) => setMsg({ ok: false, text: err instanceof ApiCallError ? err.message : String(err) });
 
+  // Changes when a connection is linked or unlinked.
+  const connKey = (connections ?? []).map((c) => c.id).join(',');
+
   // The user's assigned tags: reuse the request the popup already started.
   useEffect(() => {
     let cancelled = false;
@@ -64,10 +67,9 @@ export default function UserTagsEditor({ user, connections }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [user.id]);
+  }, [user.id, connKey]);
 
   // Each linked connection's tags, all in parallel; a newly linked one loads on its own.
-  const connKey = (connections ?? []).map((c) => c.id).join(',');
   useEffect(() => {
     let cancelled = false;
     for (const c of connections ?? []) {

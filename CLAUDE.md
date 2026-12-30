@@ -69,6 +69,7 @@ Exception: `/u/:token` (`OptOut` page) is public — the opt-out link recipients
 - "Add" flows are their **own pages** (`/templates/add`, `/campaigns/add`) opened
   by a `+` `icon-btn` in the card header — not inline forms or modals.
 - Reuse `TemplateBubble` for any WhatsApp message preview.
+- Use `ConfirmDialog` (components/) for "are you sure?" prompts, not `window.confirm`.
 - Use the existing CSS classes (`card`, `card-head`, `list`/`list-row`, `btn`,
   `btn-secondary`, `btn-danger`, `btn-ghost`, `badge badge-*`, `select`,
   `add-field`) rather than introducing new styling patterns.
@@ -76,11 +77,13 @@ Exception: `/u/:token` (`OptOut` page) is public — the opt-out link recipients
 ## Reference (key backend endpoints)
 - `POST /v1/auth/login`, `GET /v1/auth/me`, `GET /v1/dashboard?days=`
 - `POST /v1/connections` (`{ access_token, label }`), `GET /v1/connections` (admin: all, no tokens),
+  `DELETE /v1/connections/:id` (admin; deletes it and everything under it),
   `GET /v1/connections/:id/status`
 - `GET/POST /v1/whatsapp/:connectionId/templates`, `POST .../send-template`
 - `POST /v1/campaigns` (single/bulk via `to`), `GET /v1/campaigns`,
   `GET /v1/campaigns/:id`, `DELETE /v1/campaigns/:id`, `DELETE /v1/campaigns` (`{ ids }`)
-- `POST /v1/users`, `GET /v1/users`, `GET/POST /v1/users/:id/connections`
+- `POST /v1/users`, `GET /v1/users`, `GET/POST /v1/users/:id/connections`,
+  `DELETE /v1/users/:id/connections/:connectionId` (admin; also drops their tags on it)
 - `GET/PUT /v1/users/:id/tags` (`{ tag_ids }`, PUT admin only) — a non-admin's inbox shows only chats
   from numbers in their tags (none without tags); `GET /v1/conversations` returns `restricted`, `tag_numbers`
 - `GET/POST /v1/blocklist` (`?account_id=` / `{ account_id, phone_numbers, reason? }`),
