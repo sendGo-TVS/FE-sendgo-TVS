@@ -27,6 +27,13 @@ export function setCachedTemplates(connectionId: number, list: WhatsAppTemplate[
   localStorage.setItem(KEY, JSON.stringify(cache));
 }
 
+// Drops a connection's cached templates (e.g. after the connection is deleted).
+export function clearCachedTemplates(connectionId: number) {
+  const cache = readCache();
+  delete cache[connectionId];
+  localStorage.setItem(KEY, JSON.stringify(cache));
+}
+
 // Fetches templates for a connection and updates the cache.
 export async function fetchTemplates(connectionId: number): Promise<WhatsAppTemplate[]> {
   const res = await api.get<TemplatesResponse>(`/v1/whatsapp/${connectionId}/templates`);

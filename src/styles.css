@@ -1519,3 +1519,27 @@ input:focus { border-color: var(--wa-green); box-shadow: 0 0 0 3px rgba(37, 211,
 .skeleton-row { height: 54px; border-radius: 12px; }
 .skeleton-chip { display: inline-block; width: 72px; height: 30px; border-radius: 999px; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Linked connection card: "Linked" turns into "Unlink" on hover */
+.conn-linked { display: inline-flex; }
+.conn-unlink { display: none; font-size: 13px; font-weight: 600; color: var(--bad); }
+.conn-option.linked:hover:not(:disabled) { border-color: rgba(217, 56, 71, 0.5); box-shadow: none; }
+.conn-option.linked:hover:not(:disabled) .pill { display: none; }
+.conn-option.linked:hover:not(:disabled) .conn-unlink { display: inline; }
+
+/* Confirm popup (ConfirmDialog) */
+.confirm-overlay { z-index: 1100; }
+.confirm-dialog { max-width: 420px; text-align: center; }
+.confirm-dialog h2 { margin: 8px 0 6px; }
+.confirm-icon {
+  width: 48px; height: 48px; margin: 0 auto; border-radius: 50%;
+  display: grid; place-items: center; font-size: 24px; font-weight: 700;
+  color: var(--wa-green-dark); background: rgba(37, 211, 102, 0.12);
+}
+.confirm-icon.danger { color: var(--bad); background: rgba(217, 56, 71, 0.1); }
+.confirm-message { color: var(--muted); font-size: 14px; text-align: left; }
+.confirm-message strong { color: var(--text); }
+.confirm-message ul { margin: 6px 0; padding-left: 20px; }
+.confirm-type { text-align: left; font-size: 13px; margin-top: 12px; }
+.confirm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.confirm-actions button { flex: 1; }
