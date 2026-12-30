@@ -20,6 +20,8 @@ export default function Inbox() {
   const [reply, setReply] = useState('');
   const [replyImage, setReplyImage] = useState('');
   const [sending, setSending] = useState(false);
+  // Non-admin with no tagged numbers on this connection: the inbox is empty on purpose.
+  const [noTags, setNoTags] = useState(false);
 
   const loadConversations = useCallback(async () => {
     if (!connectionId) {
@@ -27,8 +29,11 @@ export default function Inbox() {
       return;
     }
     try {
-      const res = await api.get<{ conversations: Conversation[] }>(`/v1/conversations?connection_id=${connectionId}`);
+      const res = await api.get<{ conversations: Conversation[]; restricted?: boolean; tag_numbers?: number | null }>(
+        `/v1/conversations?connection_id=${connectionId}`,
+      );
       setConversations(res.conversations);
+      setNoTags(!!res.restricted && !res.tag_numbers);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -114,7 +119,11 @@ export default function Inbox() {
           {!connectionId ? (
             <p className="muted chat-empty">Pick a connection.</p>
           ) : conversations.length === 0 ? (
-            <p className="muted chat-empty">No conversations yet.</p>
+            <p className="muted chat-empty">
+              {noTags
+                ? 'No tags with numbers are assigned to you on this connection. Ask an admin to assign you a tag.'
+                : 'No conversations yet.'}
+            </p>
           ) : (
             conversations.map((c) => (
               <button
