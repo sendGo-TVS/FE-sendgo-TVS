@@ -1,10 +1,11 @@
-import { FormEvent, ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiCallError } from '../api/client';
 import { useAuth } from '../auth';
 import type { Connection, User } from '../api/types';
-import { connectionLabel, fetchAllConnections } from '../api/allConnections';
-import UserTagsEditor from '../components/tags/UserTagsEditor';
+import { fetchAllConnections } from '../api/allConnections';
+import UserTagsEditor, { preloadUserTags } from '../components/tags/UserTagsEditor';
+import Skeleton from '../components/Skeleton';
 
 // Users tab: lists all app users (GET /v1/users), with a "+" to add one and
 // click-a-user to view their details + linked WhatsApp connections.
@@ -123,8 +124,8 @@ function UserSection({
 
 function UserDetailModal({ user, onClose }: { user: User; onClose: () => void }) {
   const [connections, setConnections] = useState<Connection[] | null>(null);
-  const [allConnections, setAllConnections] = useState<Connection[]>([]);
-  const [linkId, setLinkId] = useState('');
+  const [allConnections, setAllConnections] = useState<Connection[] | null>(null);
+  const [linkingId, setLinkingId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function loadConnections() {
@@ -141,27 +142,34 @@ function UserDetailModal({ user, onClose }: { user: User; onClose: () => void })
   useEffect(() => {
     loadConnections();
     fetchAllConnections().then(setAllConnections).catch(() => setAllConnections([]));
+    // Start loading tags at once, in parallel with the connections.
+    preloadUserTags(user.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function linkConnection(e: FormEvent) {
-    e.preventDefault();
+  async function linkConnection(id: string) {
     setMsg(null);
+    setLinkingId(id);
     try {
       const res = await api.post<{ connections: Connection[] }>(
         `/v1/users/${user.id}/connections`,
-        { connection_id: Number(linkId) },
+        { connection_id: Number(id) },
       );
       setConnections(res.connections);
-      setLinkId('');
       setMsg({ ok: true, text: 'Connection linked.' });
     } catch (err) {
       setMsg({ ok: false, text: err instanceof ApiCallError ? err.message : String(err) });
+    } finally {
+      setLinkingId(null);
     }
   }
 
   const linkedIds = new Set((connections ?? []).map((c) => String(c.id)));
-  const unlinked = allConnections.filter((c) => !linkedIds.has(String(c.id)));
+  // Every connection, linked ones first; until the full list loads, show the linked ones.
+  const shown = [
+    ...(connections ?? []),
+    ...(allConnections ?? []).filter((c) => !linkedIds.has(String(c.id))),
+  ];
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -188,40 +196,54 @@ function UserDetailModal({ user, onClose }: { user: User; onClose: () => void })
           </div>
         )}
 
-        <h3>Linked connections</h3>
-        {connections === null ? (
-          <p className="muted small">Loading connections…</p>
-        ) : connections.length === 0 ? (
-          <p className="muted small">No WhatsApp connections linked to this user yet.</p>
-        ) : (
-          <ul className="list">
-            {connections.map((c) => (
-              <li key={c.id} className="list-row">
-                <div>
-                  <strong>{c.label || c.phone_number}</strong>
-                  <div className="muted small">#{c.id} · {c.phone_number} · channel {c.phone_number_id}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <section className="ud-section">
+          <div className="ud-section-head">
+            <h3>Connections</h3>
+            {connections !== null && <span className="ud-count">{connections.length} linked</span>}
+          </div>
+          <p className="muted small">Linked connections are ticked. Click another to link it to this user.</p>
 
-        <form className="inline-form" onSubmit={linkConnection}>
-          <select className="select" value={linkId} onChange={(e) => setLinkId(e.target.value)} required>
-            <option value="">
-              {unlinked.length ? 'Select a connection to link…' : 'All connections are already linked'}
-            </option>
-            {unlinked.map((c) => (
-              <option key={c.id} value={String(c.id)}>
-                {connectionLabel(c)} (#{c.id})
-              </option>
-            ))}
-          </select>
-          <button className="btn" type="submit" disabled={!linkId}>Link</button>
-        </form>
-        {msg && <p className={msg.ok ? 'note note-ok' : 'note note-bad'}>{msg.text}</p>}
+          {connections === null ? (
+            <Skeleton rows={2} />
+          ) : shown.length === 0 ? (
+            <p className="muted small">No connections available.</p>
+          ) : (
+            <div className="conn-options">
+              {shown.map((c) => {
+                const id = String(c.id);
+                const linked = linkedIds.has(id);
+                const busy = linkingId === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`conn-option${linked ? ' linked' : ''}`}
+                    disabled={linked || linkingId !== null}
+                    onClick={() => linkConnection(id)}
+                    aria-pressed={linked}
+                  >
+                    <span className="conn-check" aria-hidden="true">{linked ? '✓' : ''}</span>
+                    <span className="conn-text">
+                      <strong>{c.label || c.phone_number}</strong>
+                      <span className="muted small">{c.phone_number} · #{id}</span>
+                    </span>
+                    {busy ? (
+                      <span className="spinner" />
+                    ) : linked ? (
+                      <span className="pill pill-good">Linked</span>
+                    ) : (
+                      <span className="conn-action">Link</span>
+                    )}
+                  </button>
+                );
+              })}
+              {allConnections === null && <Skeleton rows={1} />}
+            </div>
+          )}
+          {msg && <p className={msg.ok ? 'note note-ok' : 'note note-bad'}>{msg.text}</p>}
+        </section>
 
-        {connections !== null && <UserTagsEditor user={user} connections={connections} />}
+        <UserTagsEditor user={user} connections={connections} />
       </div>
     </div>
   );
