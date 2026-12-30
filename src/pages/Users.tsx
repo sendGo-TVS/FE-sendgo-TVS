@@ -4,6 +4,7 @@ import { api, ApiCallError } from '../api/client';
 import { useAuth } from '../auth';
 import type { Connection, User } from '../api/types';
 import { connectionLabel, fetchAllConnections } from '../api/allConnections';
+import UserTagsEditor from '../components/tags/UserTagsEditor';
 
 // Users tab: lists all app users (GET /v1/users), with a "+" to add one and
 // click-a-user to view their details + linked WhatsApp connections.
@@ -219,6 +220,8 @@ function UserDetailModal({ user, onClose }: { user: User; onClose: () => void })
           <button className="btn" type="submit" disabled={!linkId}>Link</button>
         </form>
         {msg && <p className={msg.ok ? 'note note-ok' : 'note note-bad'}>{msg.text}</p>}
+
+        {connections !== null && <UserTagsEditor user={user} connections={connections} />}
       </div>
     </div>
   );

@@ -288,3 +288,12 @@ export interface AddBlockedResponse {
   invalid: number;
   invalid_samples: string[];
 }
+
+// A tag assigned to a user (GET/PUT /v1/users/:id/tags). Limits a non-admin's inbox.
+export interface UserTag {
+  id: number;
+  tag: string;
+  account_id: number;
+  connection_label: string | null;
+  connection_phone: string;
+}

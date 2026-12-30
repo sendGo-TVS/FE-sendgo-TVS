@@ -81,6 +81,8 @@ Exception: `/u/:token` (`OptOut` page) is public — the opt-out link recipients
 - `POST /v1/campaigns` (single/bulk via `to`), `GET /v1/campaigns`,
   `GET /v1/campaigns/:id`, `DELETE /v1/campaigns/:id`, `DELETE /v1/campaigns` (`{ ids }`)
 - `POST /v1/users`, `GET /v1/users`, `GET/POST /v1/users/:id/connections`
+- `GET/PUT /v1/users/:id/tags` (`{ tag_ids }`, PUT admin only) — a non-admin's inbox shows only chats
+  from numbers in their tags (none without tags); `GET /v1/conversations` returns `restricted`, `tag_numbers`
 - `GET/POST /v1/blocklist` (`?account_id=` / `{ account_id, phone_numbers, reason? }`),
   `POST /v1/blocklist/check`, `DELETE /v1/blocklist/:phone?account_id=` — per-connection;
   campaigns record blocked numbers as recipient status `blocked` and never send to them
