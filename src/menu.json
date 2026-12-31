@@ -1,0 +1,11 @@
+{
+  "home": true,
+  "connections": true,
+  "campaigns": true,
+  "tags": true,
+  "blocklist": true,
+  "templates": true,
+  "inbox": true,
+  "status": true,
+  "users": true
+}

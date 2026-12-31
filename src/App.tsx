@@ -16,6 +16,7 @@ import Status from './pages/Status';
 import OptOut from './pages/OptOut';
 import WhatsNew from './components/WhatsNew';
 import { useAuth } from './auth';
+import menu from './menu.json';
 import { useConnections } from './storage';
 import { api } from './api/client';
 import type { Connection } from './api/types';
@@ -55,23 +56,31 @@ export default function App() {
       <main className="content">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/connections" element={<Connections />} />
-          <Route path="/campaigns" element={<SendMessage />} />
-          <Route path="/campaigns/add" element={<AddCampaign />} />
+          {menu.connections && <Route path="/connections" element={<Connections />} />}
+          {menu.campaigns && (
+            <>
+              <Route path="/campaigns" element={<SendMessage />} />
+              <Route path="/campaigns/add" element={<AddCampaign />} />
+            </>
+          )}
           <Route path="/send" element={<Navigate to="/campaigns" replace />} />
-          <Route path="/tags" element={<Tags />} />
-          <Route path="/blocklist" element={<Blocklist />} />
-          <Route path="/templates" element={<Templates />} />
-          <Route path="/templates/add" element={<AddTemplate />} />
-          {/* Admin-only; others fall through to the "*" redirect. */}
-          {session.role === 'admin' && (
+          {menu.tags && <Route path="/tags" element={<Tags />} />}
+          {menu.blocklist && <Route path="/blocklist" element={<Blocklist />} />}
+          {menu.templates && (
+            <>
+              <Route path="/templates" element={<Templates />} />
+              <Route path="/templates/add" element={<AddTemplate />} />
+            </>
+          )}
+          {/* Pages switched off in menu.json, and admin-only pages for non-admins, fall through to the "*" redirect. */}
+          {menu.users && session.role === 'admin' && (
             <>
               <Route path="/users" element={<Users />} />
               <Route path="/users/add" element={<AddUser />} />
             </>
           )}
-          <Route path="/inbox" element={<Inbox />} />
-          <Route path="/status" element={<Status />} />
+          {menu.inbox && <Route path="/inbox" element={<Inbox />} />}
+          {menu.status && <Route path="/status" element={<Status />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
